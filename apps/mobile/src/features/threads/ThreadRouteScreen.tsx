@@ -151,6 +151,7 @@ import {
   type ThreadUnavailableReason,
 } from "./thread-route-hydration";
 import { ThreadHeader } from "./ThreadHeader";
+import { skipAutoReadAloudReply } from "../read-aloud/AutoReadAloud";
 import { resumeThread } from "@t3tools/client-runtime/state/resume-thread";
 import {
   useAndroidWorkspaceBack,
@@ -1726,7 +1727,10 @@ function ThreadRouteContent(
         onStopThread={handleRequestStopThread}
         missingWorkspace={missingWorkspace}
         onResumeQueue={composer.canResume && missingWorkspace === null ? handleResumeQueue : null}
-        onSendMessage={composer.onSendMessage}
+        onSendMessage={(...args: Parameters<typeof composer.onSendMessage>) => {
+          skipAutoReadAloudReply();
+          return composer.onSendMessage(...args);
+        }}
         offersSideChat={composer.sideChatUnavailableReason === null}
         onSendCommand={composer.onSendCommand}
         onReconnectEnvironment={handleReconnectEnvironment}

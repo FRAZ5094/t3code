@@ -174,6 +174,7 @@ import {
 } from "./timelineViewport";
 import { useThreadFindPositionReader } from "./useThreadFindPositionReader";
 import { ThreadActivityAnnouncer } from "./ThreadActivityAnnouncer";
+import { AutoReadAloud } from "./AutoReadAloud";
 import { useStableHandoffRuns, useIncrementalTimelineRows, useStableRows } from "./useTimelineRows";
 import { useClientSettings } from "../../hooks/useSettings";
 import { useAtomValue } from "@effect/atom-react";
@@ -315,6 +316,8 @@ interface MessagesTimelineProps {
   displayThreadKey?: string;
   /** Off where another region already speaks the thread's status, like a subagent's bar. */
   announceTurnStatus?: boolean;
+  /** On for the main thread view only, since the window has one Read Aloud player. */
+  autoReadAloud?: boolean;
   onOpenToolDiff?: (target: ToolCallDiffTarget) => void;
   subagentRequests?: TimelineRowSharedState["subagentRequests"];
   onOpenThread: (
@@ -459,6 +462,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
   routeThreadKey,
   displayThreadKey,
   announceTurnStatus = true,
+  autoReadAloud = false,
   onOpenToolDiff,
   onOpenThread,
   subagentRequests,
@@ -1578,18 +1582,23 @@ const ConversationTimeline = memo(function ConversationTimeline({
   // Mounted in both the empty and filled timeline so a thread's first turn
   // starts from a baseline instead of a fresh, silent region.
   const activityAnnouncer = (
-    <ThreadActivityAnnouncer
-      threadKey={announceTurnStatus ? listIdentityKey : null}
-      status={awaitingUser ?? (isWorking ? "working" : "idle")}
-      requestId={awaitingRequestId}
-      runId={announcedRun?.runId ?? null}
-      runStatus={announcedRun?.status ?? null}
-      detailBehind={detailBehindShell}
-      level={screenReaderAnnouncements}
-      entries={screenReaderAnnouncements === "status" ? EMPTY_TIMELINE_ENTRIES : timelineEntries}
-      workspaceRoot={workspaceRoot}
-      windowsHost={windowsHost}
-    />
+    <>
+      {autoReadAloud ? (
+        <AutoReadAloud threadKey={routeThreadKey} entries={timelineEntries} />
+      ) : null}
+      <ThreadActivityAnnouncer
+        threadKey={announceTurnStatus ? listIdentityKey : null}
+        status={awaitingUser ?? (isWorking ? "working" : "idle")}
+        requestId={awaitingRequestId}
+        runId={announcedRun?.runId ?? null}
+        runStatus={announcedRun?.status ?? null}
+        detailBehind={detailBehindShell}
+        level={screenReaderAnnouncements}
+        entries={screenReaderAnnouncements === "status" ? EMPTY_TIMELINE_ENTRIES : timelineEntries}
+        workspaceRoot={workspaceRoot}
+        windowsHost={windowsHost}
+      />
+    </>
   );
   const listHeaderLeadingContent =
     parentThreadLink === null ? (

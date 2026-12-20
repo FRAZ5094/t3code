@@ -121,6 +121,11 @@ models, the highlighted word is an estimate unless you download **Word timing** 
 audio, and reading picked up at a word starts right on it rather than at its sentence. Words not
 written in the Latin alphabet are still estimated.
 
+To hear replies hands-free, turn on the speaker toggle in the thread header (**Read new replies
+aloud**). It reads the latest reply, then each new reply as it finishes, one after another. Sending a
+message stops the reply being read. It uses your Read aloud voice, or the system voice when the
+provider is **Off**, and the setting applies to this browser or device only.
+
 While a reply is read, a small player above the composer pauses, stops, and changes the speed,
 and brings you back to the word being read after you scroll away. Click or tap any word in the
 reply to continue reading from it. You can also select text in a reply and choose **Read from

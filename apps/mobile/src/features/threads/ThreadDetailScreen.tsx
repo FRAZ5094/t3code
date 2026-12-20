@@ -258,6 +258,7 @@ import { useThreadQueuedCount } from "./ThreadQueueControl";
 import { ThreadGuestShareBar } from "./ThreadGuestShareBar";
 import { ThreadSideChatsRow } from "./ThreadSideChatsRow";
 import { ReadAloudBar } from "../read-aloud/ReadAloudBar";
+import { AutoReadAloud } from "../read-aloud/AutoReadAloud";
 import type { ThreadContentPresentation } from "./threadContentPresentation";
 import { resolveThreadFeedSubmissionAnchor } from "./thread-feed-scroll-position";
 import { useOpenLinkedThread } from "./useOpenLinkedThread";
@@ -521,7 +522,16 @@ function ThreadTimelineFeed(
     pendingAcknowledgments,
     pendingCreation.length > 0 ? pendingCreationMessage : null,
   );
-  return <ThreadFeed {...feedProps} feed={feed} />;
+  return (
+    <>
+      <AutoReadAloud
+        environmentId={feedProps.environmentId}
+        threadId={feedProps.threadId}
+        feed={feed}
+      />
+      <ThreadFeed {...feedProps} feed={feed} />
+    </>
+  );
 }
 
 // Anchors, the submitted message, follow state and pending scrolls belong to

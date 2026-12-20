@@ -137,6 +137,8 @@ const isThreadProject = Schema.is(ThreadProject);
 export interface Preferences {
   readonly directPushPreferences?: PushNotificationPreferences;
   readonly readAloud?: ReadAloudSettings;
+  /** Reads each new reply in the open thread aloud as it finishes. */
+  readonly autoReadAloud?: boolean;
   readonly navigationTabOrder?: readonly string[];
   readonly hiddenNavigationTabs?: readonly string[];
   /** Whether pull requests or issues last held the tab bar slot they share. */
@@ -270,6 +272,7 @@ function sanitizePreferences(parsed: Preferences): Preferences {
   const preferences: {
     directPushPreferences?: PushNotificationPreferences;
     readAloud?: ReadAloudSettings;
+    autoReadAloud?: boolean;
     navigationTabOrder?: readonly string[];
     hiddenNavigationTabs?: readonly string[];
     sharedSlotTab?: "pullRequests" | "issues";
@@ -338,6 +341,7 @@ function sanitizePreferences(parsed: Preferences): Preferences {
   } = {};
 
   if (isReadAloudSettings(parsed.readAloud)) preferences.readAloud = parsed.readAloud;
+  if (typeof parsed.autoReadAloud === "boolean") preferences.autoReadAloud = parsed.autoReadAloud;
 
   if (Array.isArray(parsed.hiddenNavigationTabs)) {
     preferences.hiddenNavigationTabs = parsed.hiddenNavigationTabs.filter(

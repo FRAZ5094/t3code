@@ -23,6 +23,7 @@ import {
 import { useNowAfter } from "../../lib/clock";
 import { useThreadListActions } from "../home/useThreadListActions";
 import { CustomSnoozeSheet } from "./CustomSnoozeSheet";
+import { useAutoReadAloud } from "../read-aloud/AutoReadAloud";
 import { useThreadListNow } from "./use-thread-list-now";
 import { useAtomCommand } from "../../state/use-atom-command";
 
@@ -126,7 +127,19 @@ export function ThreadHeader(props: {
   const canOperate = useEnvironmentScope(environmentId, AuthOrchestrationOperateScope);
   const openInEditor = useAtomCommand(shellEnvironment.openInEditor, { reportFailure: false });
   const filesVisible = props.inspectorMode === "files" && panes.auxiliaryPaneVisible;
+  const autoRead = useAutoReadAloud();
   const actions: AppBarAction[] = [];
+  if (props.thread) {
+    actions.push({
+      accessibilityLabel: autoRead.enabled
+        ? gt`Stop reading new replies aloud`
+        : gt`Read new replies aloud`,
+      icon: autoRead.enabled ? "speaker.wave.2" : "speaker.slash",
+      selected: autoRead.enabled,
+      separateBackground: false,
+      onPress: () => autoRead.setEnabled(!autoRead.enabled),
+    });
+  }
   if (props.hasThreadCwd) {
     actions.push({
       accessibilityLabel: filesVisible ? gt`Close files` : gt`Open files`,

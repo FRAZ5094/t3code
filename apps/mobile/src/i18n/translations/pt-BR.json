@@ -14549,5 +14549,7 @@
   "1200e62a6d540c14": [["hop"], " · Não verificado"],
   "35191466396e93e0": ["+", ["percent"], "% agora"],
   "eb1790e015a8b351": ["+", ["percent"], "% Renova em instantes"],
-  "8e371011c030c973": ["+", ["percent"], "% em ", ["duration"]]
+  "8e371011c030c973": ["+", ["percent"], "% em ", ["duration"]],
+  "a3aa7ca2b98b41ef": "Parar de ler novas respostas em voz alta",
+  "b98b7c30db1c2924": "Ler novas respostas em voz alta"
 }

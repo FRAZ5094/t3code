@@ -14610,5 +14610,7 @@
   "1200e62a6d540c14": [["hop"], " · Non vérifié"],
   "35191466396e93e0": ["+", ["percent"], " % maintenant"],
   "eb1790e015a8b351": ["+", ["percent"], " % Réinitialisation imminente"],
-  "8e371011c030c973": ["+", ["percent"], " % dans ", ["duration"]]
+  "8e371011c030c973": ["+", ["percent"], " % dans ", ["duration"]],
+  "a3aa7ca2b98b41ef": "Ne plus lire à voix haute les nouvelles réponses",
+  "b98b7c30db1c2924": "Lire à voix haute les nouvelles réponses"
 }

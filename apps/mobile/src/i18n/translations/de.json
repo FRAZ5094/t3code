@@ -14602,5 +14602,7 @@
   "1200e62a6d540c14": [["hop"], " · Nicht geprüft"],
   "35191466396e93e0": ["+", ["percent"], " % jetzt"],
   "eb1790e015a8b351": ["+", ["percent"], " % Wird gleich zurückgesetzt"],
-  "8e371011c030c973": ["+", ["percent"], " % in ", ["duration"]]
+  "8e371011c030c973": ["+", ["percent"], " % in ", ["duration"]],
+  "a3aa7ca2b98b41ef": "Neue Antworten nicht mehr vorlesen",
+  "b98b7c30db1c2924": "Neue Antworten vorlesen"
 }
