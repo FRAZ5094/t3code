@@ -219,6 +219,7 @@ describe("direct push registration", () => {
           events: Stream.make({
             type: "run.updated",
             threadId: ThreadId.make("thread"),
+            payload: { id: RunId.make("run"), status: "completed" },
           } as OrchestrationV2DomainEvent).pipe(
             Stream.concat(
               Stream.fromEffect(Deferred.succeed(consumed, undefined)).pipe(Stream.drain),

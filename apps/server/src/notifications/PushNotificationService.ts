@@ -26,6 +26,7 @@ import * as Stream from "effect/Stream";
 
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
+import { makeForegroundWorkTracker } from "../orchestration-v2/foregroundWork.ts";
 import { shouldPublishAgentAwarenessEvent } from "../relay/AgentAwarenessRelay.ts";
 import * as ThreadManagement from "../orchestration-v2/ThreadManagementService.ts";
 import * as ProjectService from "../project/ProjectService.ts";
@@ -346,10 +347,11 @@ export const make = Effect.gen(function* () {
       deliveredByDevice.set(registration.deviceId, [...stateByThread.values()]);
       yield* deliveryWorker.enqueue({ replayDeviceId: registration.deviceId });
     }
+    const isForegroundItem = makeForegroundWorkTracker();
     yield* forkParked(
       Stream.runForEach(threads.streamDomainEvents, (event: OrchestrationV2DomainEvent) => {
         const threadId = event.threadId;
-        if (!shouldPublishAgentAwarenessEvent(event)) {
+        if (!shouldPublishAgentAwarenessEvent(event, isForegroundItem(event))) {
           return Effect.void;
         }
         return worker.enqueue({ threadId });

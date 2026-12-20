@@ -1,7 +1,7 @@
 import Constants from "expo-constants";
 import * as Device from "expo-device";
 import * as Notifications from "expo-notifications";
-import { useAtomValue, useAtomSet } from "@effect/atom-react";
+import { useAtomValue } from "@effect/atom-react";
 import { AsyncResult } from "effect/reactivity";
 import { AppState, Platform } from "react-native";
 import {
@@ -19,7 +19,7 @@ import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime"
 import { runtime } from "../../lib/runtime";
 import { loadOrCreateAgentAwarenessDeviceId } from "../../persistence/imperative";
 import { useAtomCommand } from "../../state/use-atom-command";
-import { mobilePreferencesAtom, updateMobilePreferencesAtom } from "../../state/preferences";
+import { mobilePreferencesAtom, saveMobilePreferences } from "../../state/preferences";
 import {
   useRemoteConnectionStatus,
   useSavedRemoteConnections,
@@ -56,7 +56,10 @@ export function AndroidPushRegistrationProvider({ children }: { readonly childre
   const preferences = AsyncResult.isSuccess(stored)
     ? (stored.value.directPushPreferences ?? defaults)
     : defaults;
-  const save = useAtomSet(updateMobilePreferencesAtom, { mode: "promise" });
+  const save = useAtomCommand(saveMobilePreferences, {
+    label: "mobile:notifications:preferences",
+    reportFailure: false,
+  });
   const register = useAtomCommand(registerPushNotification, {
     label: "mobile:notifications:register",
     reportFailure: false,
@@ -115,6 +118,7 @@ export function AndroidPushRegistrationProvider({ children }: { readonly childre
               deviceId,
               platform: "android",
               fcmToken: token.data,
+              // oxlint-disable-next-line t3code/no-untranslated-copy -- device label the server stores, not UI copy
               label: Device.modelName?.trim() || "Android device",
               appIdentifier: Constants.expoConfig?.android?.package,
               preferences: effective,
@@ -138,16 +142,19 @@ export function AndroidPushRegistrationProvider({ children }: { readonly childre
           throw new Error("Allow notifications in Android Settings to enable agent notifications.");
       }
       const next = { ...current.current.preferences, ...patch };
-      await save({ directPushPreferences: next });
+      const saved = await save({ directPushPreferences: next });
+      if (AsyncResult.isFailure(saved)) throw squashAtomCommandFailure(saved);
       current.current.preferences = next;
       await refresh();
     },
     [refresh, save],
   );
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- keeps the native notification config and each paired server's FCM registration in step with preferences and connected environments
   useEffect(() => {
     current.current = { preferences, connectedIds, savedIds, ready };
     void refresh();
   }, [preferences, connectedIds, savedIds, ready, refresh]);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- AppState and FCM token-rotation listeners held while mounted
   useEffect(() => {
     if (!supported) return;
     const app = AppState.addEventListener("change", (state) => {

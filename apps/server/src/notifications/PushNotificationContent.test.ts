@@ -42,7 +42,7 @@ describe("buildPushNotificationContent", () => {
       phase: "completion",
       threadTitle: "Explain the change",
       projectTitle: "t3code",
-      assistantMessageText: `${"The answer is yes — safely handled. 🚀 ".repeat(200)}`,
+      assistantMessageText: "The answer is yes — safely handled. 🚀 ".repeat(200),
     }).body;
 
     expect(new TextEncoder().encode(body).byteLength).toBeLessThanOrEqual(

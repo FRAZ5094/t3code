@@ -53,6 +53,8 @@ describe("paired-environment Android delivery", () => {
     expect(data).toMatchObject({
       environment_id: "env",
       user_id: "paired:phone",
+      // SHA-256 of "paired:phone:phone", which the Android app checks.
+      user_hash: "35a2c7e3176f3b1f1657539d0290e0a5fdc50fd1f09a1714effbfd71f7bd0e5f",
       device_id: "phone",
       active: "true",
       activity_title: "1 active agent",

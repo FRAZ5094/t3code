@@ -6,7 +6,11 @@ import {
   terminalTransitionRows,
   alertForActivityRows,
 } from "@t3tools/shared/agentNotifications/agentActivityAlerts";
-import { androidActivityData, fitFcmData } from "@t3tools/shared/agentNotifications/fcmPayloads";
+import {
+  androidActivityData,
+  androidRecipientData,
+  fitFcmData,
+} from "@t3tools/shared/agentNotifications/fcmPayloads";
 import {
   buildPushNotificationContent,
   type PushNotificationApprovalContext,
@@ -72,8 +76,12 @@ export function directPushPayload(input: {
   return fitFcmData({
     t3_kind: "agent_activity",
     environment_id: input.environmentId,
-    device_id: input.registration.deviceId,
-    user_id: `paired:${input.registration.deviceId}`,
+    // App builds before 2.4.0 still match the raw user_id.
+    ...androidRecipientData(
+      `paired:${input.registration.deviceId}`,
+      input.registration.deviceId,
+      null,
+    ),
     updated_at: String(input.nowMs),
     ...androidActivityData(input.registration.preferences.liveActivitiesEnabled ? aggregate : null),
     ...(alert && first
@@ -81,6 +89,10 @@ export function directPushPayload(input: {
           alert_id: JSON.stringify(
             rows.map((row) => [row.environmentId, row.threadId, row.phase, row.updatedAt]).sort(),
           ),
+          // A thread's next alert replaces this one, as with relay delivery.
+          ...(rows.length === 1
+            ? { alert_group: JSON.stringify([first.environmentId, first.threadId]) }
+            : {}),
           alert_title: alert.title,
           alert_body: alert.body,
           alert_path: first.deepLink,

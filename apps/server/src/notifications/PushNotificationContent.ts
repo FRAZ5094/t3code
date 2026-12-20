@@ -115,7 +115,7 @@ export function buildPushNotificationContent(input: {
         const summary = normalizeNotificationText(input.approvalContext.summary);
         const detail = normalizeNotificationText(input.approvalContext.detail ?? "");
         const appName = normalizeNotificationText(input.approvalContext.appName ?? "");
-        const subject = [appName, detail].filter(Boolean).join(" — ");
+        const subject = [appName, detail].filter(Boolean).join(" · ");
         return {
           title,
           body: subject

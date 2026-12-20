@@ -21,7 +21,7 @@ function isFreshTerminalNotification(updatedAt: string, nowMs: number): boolean 
 }
 
 type TransitionInput = {
-  readonly previousAggregate: RelayAgentActivityAggregateState | null;
+  readonly previousAggregate: Pick<RelayAgentActivityAggregateState, "activities"> | null;
   readonly nextAggregate: RelayAgentActivityAggregateState;
   readonly preferences: RelayAgentAwarenessPreferences | null;
 };
@@ -81,7 +81,7 @@ export function attentionTransitionRows(input: TransitionInput) {
 // Reconciliation uses only observed transitions. Event-driven delivery can
 // include fresh completions whose running update never reached the device.
 function newlyTerminalRows(
-  previousAggregate: RelayAgentActivityAggregateState | null,
+  previousAggregate: TransitionInput["previousAggregate"],
   nextAggregate: RelayAgentActivityAggregateState,
   includeUnobserved = false,
 ): ReadonlyArray<RelayAgentActivityAggregateRow> {
